@@ -1,0 +1,21 @@
+Phần 1 - Phân tích logic: Hãy trace code và giải thích tại sao đơn hàng lại bị cập nhật sai trạng thái dù tiền chưa trừ.
+Vòng đời của Transaction đang bị thiếu những lệnh quan trọng nào?
+ Vấn đề chính
+Đoạn code của bạn KHÔNG có Transaction
+ Nghĩa là:
+Hibernate sẽ auto commit từng câu lệnh
+Không có rollback khi lỗi xảy ra
+Trace từng bước chạy
+Bước 1: Update Order
+Order order = session.get(Order.class, orderId);
+order.setStatus("PAID");
+session.update(order);
+Lúc này:
+Hibernate chuẩn bị update DB
+Vì không có transaction, nên có thể bị flush sớm
+ Bước 2: Lỗi xảy ra
+if (true) throw new RuntimeException(...);
+ Code dừng tại đây → chuyển sang catch
+▶ Bước 3: Wallet KHÔNG chạy
+wallet.setBalance(...)
+ Không được thực thi
